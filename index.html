@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Endure · BJJ Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#080c10;--bg2:#0d1117;--bg3:#111820;--bg4:#161e28;--bg5:#1a2535;
+  --blue:#1a6aff;--blue2:#0f4acc;--blue3:#0a2a6a;--blue4:#071a44;--blue-glow:rgba(26,106,255,0.15);
+  --white:#ffffff;--white2:#d8e8ff;--white3:#a8bcd8;--white4:#7a9ac0;--white5:#5a7a9a;
+  --border:#1a2535;--border2:#0f1d2e;--border3:#243550;
+  --accent:#1a6aff;--accent2:#4488ff;--accent3:#0a3a99;
+}
+html,body{background:#080c10;color:#ffffff;font-family:'Source Serif 4',serif;min-height:100vh;}
+
+/* FORCE DARK BACKGROUND ON IOS */
+body{background-color:#080c10 !important;}
+
+/* NOISE TEXTURE - removed, causes iOS rendering issues */
+
+/* HEADER */
+.header{background:linear-gradient(180deg,#0a1428 0%,var(--bg) 100%);border-bottom:1px solid var(--border3);padding:16px 20px 12px;position:relative;z-index:1;}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.header-logo{display:flex;flex-direction:column;}
+.logo-text{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:8px;color:var(--white);line-height:1;text-shadow:0 0 40px rgba(26,106,255,0.4);}
+.logo-sub{font-size:9px;letter-spacing:4px;color:var(--white4);text-transform:uppercase;margin-top:2px;}
+.logo-line{width:100%;height:1px;background:linear-gradient(90deg,var(--blue),transparent);margin-top:4px;}
+.user-pill{display:inline-flex;align-items:center;gap:8px;background:var(--bg4);border:1px solid var(--border3);border-radius:20px;padding:6px 12px;cursor:pointer;margin-top:10px;}
+.user-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue);}
+.user-name{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;color:var(--white2);}
+.user-belt{font-size:9px;color:var(--white4);letter-spacing:1px;}
+
+/* NAV */
+.nav{display:flex;background:var(--bg2);border-bottom:1px solid var(--border3);overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative;z-index:1;}
+.nav-btn{padding:12px 16px;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;color:var(--white4);border:none;background:none;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;flex-shrink:0;}
+.nav-btn:hover{color:var(--white);}
+.nav-btn.active{color:var(--blue);border-bottom-color:var(--blue);}
+
+/* CONTENT */
+.content{padding:16px;max-width:760px;margin:0 auto;padding-bottom:50px;position:relative;z-index:1;}
+
+/* TYPOGRAPHY */
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;color:var(--white);margin-bottom:12px;}
+.sub-label{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:3px;color:var(--white4);margin-bottom:8px;text-transform:uppercase;}
+.body-sm{font-family:'Source Serif 4',serif;font-size:13px;color:var(--white3);line-height:1.6;}
+.body-xs{font-family:'Source Serif 4',serif;font-size:12px;color:var(--white4);line-height:1.5;}
+
+/* CARDS */
+.card{background:var(--bg3);border:1px solid var(--border3);border-radius:6px;padding:14px;margin-bottom:10px;}
+.card-blue{border-left:3px solid var(--blue);}
+.card-dim{background:var(--bg4);border:1px solid var(--border3);}
+
+/* ONBOARDING */
+.onboard-wrap{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:30px 20px;max-width:480px;margin:0 auto;position:relative;z-index:1;background:#080c10;}
+.ob-logo{font-family:'Bebas Neue',sans-serif;font-size:64px;letter-spacing:12px;color:#ffffff;text-align:center;line-height:1;text-shadow:0 0 80px rgba(26,106,255,0.8),0 0 20px rgba(26,106,255,0.4);}
+.ob-tagline{font-size:11px;letter-spacing:5px;color:#8aaad0;text-transform:uppercase;text-align:center;margin-top:6px;margin-bottom:10px;}
+.ob-line{width:80px;height:2px;background:linear-gradient(90deg,transparent,var(--blue),transparent);margin:0 auto 32px;}
+.ob-step{display:none;}
+.ob-step.active{display:block;}
+.ob-q{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:#ffffff !important;margin-bottom:6px;}
+.ob-hint{font-size:13px;color:#8aaad0 !important;margin-bottom:18px;line-height:1.6;}
+.ob-input{width:100%;background:#1a2535;border:1px solid #2a4060;border-radius:4px;color:#ffffff;font-family:'Source Serif 4',serif;font-size:15px;padding:13px 14px;outline:none;transition:border-color .2s;margin-bottom:8px;}
+.ob-input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(26,106,255,0.15);}
+.ob-input::placeholder{color:#4a6a8a;}
+.ob-select{width:100%;background:#1a2535;border:1px solid #2a4060;border-radius:4px;color:#ffffff;font-family:'Source Serif 4',serif;font-size:14px;padding:13px 14px;outline:none;margin-bottom:10px;appearance:none;}
+.ob-select option{background:#1a2535;color:#ffffff;}
+.form-label-ob{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:2px;color:#6a8aaa;display:block;margin-bottom:5px;}
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.check-item{background:#111c2a;border:1px solid #243550;border-radius:5px;padding:11px 12px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px;}
+.check-item:hover{border-color:#4a80cc;background:#162030;}
+.check-item.sel{background:#0a1e44;border-color:var(--blue);box-shadow:0 0 10px rgba(26,106,255,0.2);}
+.check-box{width:16px;height:16px;border:1px solid #2a4060;border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;background:#0d1620;}
+.check-item.sel .check-box{background:var(--blue);border-color:var(--blue);color:#fff;}
+.check-lbl{font-size:13px;color:#c8d8f0;line-height:1.3;}
+.check-item.sel .check-lbl{color:#ffffff;}
+.check-sub{font-size:10px;color:#4a6a8a;margin-top:2px;}
+.check-item.sel .check-sub{color:#7a9ac8;}
+.btn-next{width:100%;background:var(--blue);color:#fff;border:none;border-radius:5px;padding:15px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;cursor:pointer;transition:all .2s;margin-top:8px;box-shadow:0 4px 20px rgba(26,106,255,0.3);}
+.btn-next:hover{background:#2a7aff;box-shadow:0 4px 30px rgba(26,106,255,0.5);}
+.btn-back{width:100%;background:transparent;color:#6a8aaa;border:1px solid #243550;border-radius:5px;padding:11px;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;cursor:pointer;margin-top:7px;transition:all .2s;}
+.btn-back:hover{color:#8aaad0;border-color:#3a5070;}
+.prog-bar{height:3px;background:#1a2535;border-radius:2px;margin-bottom:28px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--blue2),var(--blue));border-radius:2px;transition:width .4s;box-shadow:0 0 8px rgba(26,106,255,0.5);}
+
+/* POSITION TABS */
+.pos-tabs{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:6px;margin-bottom:14px;padding-bottom:4px;}
+.pos-tab{flex-shrink:0;padding:7px 14px;background:var(--bg4);border:1px solid var(--border);border-radius:20px;font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:1px;color:var(--white4);cursor:pointer;transition:all .2s;white-space:nowrap;}
+.pos-tab:hover{border-color:var(--blue2);color:var(--white2);}
+.pos-tab.active{background:var(--blue4);border-color:var(--blue);color:var(--white);box-shadow:0 0 12px rgba(26,106,255,0.2);}
+
+/* MOVE CARDS */
+.move-card{background:var(--bg3);border:1px solid var(--border);border-radius:6px;margin-bottom:8px;overflow:hidden;}
+.move-hd{padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background .2s;}
+.move-hd:hover{background:var(--bg4);}
+.move-hd.open{background:var(--bg4);border-bottom:1px solid var(--border3);}
+.move-title{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;color:var(--white);}
+.move-tags{display:flex;gap:5px;align-items:center;}
+.mtag{font-size:9px;padding:2px 7px;border-radius:10px;letter-spacing:1px;font-family:'Bebas Neue',sans-serif;}
+.mtag-gi{background:#0a1e0a;border:1px solid #2a5a2a;color:#6acc6a;}
+.mtag-nogi{background:#1e0a0a;border:1px solid #5a2a2a;color:#cc6a6a;}
+.mtag-sweep{background:#0a0f1e;border:1px solid #2a3a5a;color:#6a9acc;}
+.mtag-sub{background:#1a0a1a;border:1px solid #4a2a4a;color:#cc6acc;}
+.mtag-trans{background:#0f1a0a;border:1px solid #3a5a2a;color:#8acc6a;}
+.move-body{padding:14px;}
+.move-section{margin-bottom:12px;}
+.ms-title{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:3px;color:var(--blue);margin-bottom:6px;}
+.ms-text{font-size:13px;color:var(--white2);line-height:1.6;}
+.grip-box{background:var(--bg4);border:1px solid var(--border3);border-radius:4px;padding:10px;margin-bottom:10px;}
+.grip-title{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:3px;color:var(--white4);margin-bottom:6px;}
+.grip-item{display:flex;gap:7px;font-size:12px;color:var(--white2);margin-bottom:5px;line-height:1.5;}
+.chain-box{background:var(--bg2);border:1px solid var(--border3);border-radius:4px;padding:12px;margin-bottom:10px;}
+.chain-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:6px;}
+.cnode{display:inline-block;background:var(--blue4);border:1px solid var(--blue3);color:var(--white2);padding:3px 8px;border-radius:3px;font-size:11px;letter-spacing:1px;font-family:'Source Serif 4',serif;}
+.carrow{color:var(--white4);font-size:11px;}
+.cbranch{font-size:12px;color:var(--white3);margin-left:10px;margin-bottom:4px;line-height:1.4;}
+.cbranch::before{content:"↳ ";color:var(--blue);}
+.fail-box{background:#0a0d12;border:1px solid #2a2030;border-left:3px solid #cc3333;border-radius:4px;padding:11px;margin-top:8px;}
+.fail-title{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:3px;color:#ee6666;margin-bottom:7px;}
+.fail-item{display:flex;gap:7px;font-size:12px;color:#ccaaaa;margin-bottom:4px;line-height:1.4;}
+.success-box{background:#080e08;border:1px solid #1a401a;border-left:3px solid #33cc33;border-radius:4px;padding:11px;margin-top:8px;}
+.success-title{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:3px;color:#66cc66;margin-bottom:7px;}
+.success-item{display:flex;gap:7px;font-size:12px;color:#aaccaa;margin-bottom:4px;line-height:1.4;}
+
+/* SESSION LOG */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.stat-box{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px;text-align:center;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--blue);line-height:1;text-shadow:0 0 20px rgba(26,106,255,0.3);}
+.stat-lbl{font-size:9px;color:var(--white4);letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+.btn-log{width:100%;background:var(--blue);color:#fff;border:none;border-radius:4px;padding:13px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;cursor:pointer;transition:all .2s;margin-bottom:12px;}
+.btn-log:hover{background:var(--blue2);box-shadow:0 0 20px rgba(26,106,255,0.3);}
+.form-label{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:2px;color:var(--white4);display:block;margin-bottom:5px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.f-input,.f-select,.f-textarea{width:100%;background:var(--bg4);border:1px solid var(--border3);border-radius:4px;color:var(--white);font-family:'Source Serif 4',serif;font-size:13px;padding:9px 11px;outline:none;transition:border-color .2s;}
+.f-input::placeholder{color:var(--white5);}
+.f-input:focus,.f-select:focus,.f-textarea:focus{border-color:var(--blue);}
+.f-textarea{resize:vertical;min-height:60px;}
+.f-textarea::placeholder{color:var(--white5);}
+.f-group{margin-bottom:11px;}
+.tag-grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;}
+.tag-btn{padding:4px 9px;background:var(--bg4);border:1px solid var(--border3);border-radius:3px;color:var(--white3);font-size:11px;cursor:pointer;transition:all .2s;}
+.tag-btn.sel{background:var(--blue4);border-color:var(--blue);color:var(--white);}
+.r-row{display:flex;gap:7px;margin-top:4px;}
+.r-dot{width:32px;height:32px;border-radius:50%;border:1px solid var(--border3);background:var(--bg4);color:var(--white3);font-family:'Bebas Neue',sans-serif;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.r-dot.sel{background:var(--blue4);border-color:var(--blue);color:var(--white);box-shadow:0 0 10px rgba(26,106,255,0.3);}
+.btn-save{width:100%;background:var(--blue);color:#fff;border:none;border-radius:4px;padding:12px;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;cursor:pointer;transition:all .2s;}
+.btn-save:hover{background:var(--blue2);}
+.btn-cancel{width:100%;background:transparent;color:var(--white4);border:1px solid var(--border3);border-radius:4px;padding:9px;font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:2px;cursor:pointer;margin-top:6px;}
+.sess-card{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:13px;margin-bottom:9px;}
+.sess-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px;}
+.sess-date{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--blue);}
+.sess-type{font-size:10px;color:var(--white4);letter-spacing:2px;text-transform:uppercase;}
+.dots{display:flex;gap:3px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border3);}
+.dot.on{background:var(--blue);box-shadow:0 0 5px rgba(26,106,255,0.5);}
+.lbl-w{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:2px;color:#5aaa5a;margin-bottom:3px;}
+.lbl-g{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:2px;color:#cc5555;margin-bottom:3px;}
+.lbl-f{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:2px;color:#5a8acc;margin-bottom:3px;}
+.sess-text{font-size:12px;color:var(--white3);line-height:1.5;margin-bottom:7px;}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;}
+.chip{font-size:10px;background:var(--bg5);border:1px solid var(--border3);color:var(--white3);padding:2px 7px;border-radius:3px;}
+
+/* FOCUS */
+.focus-box{background:var(--bg4);border:1px solid var(--border3);border-left:3px solid var(--blue);border-radius:4px;padding:12px;margin-bottom:12px;}
+.focus-title{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:3px;color:var(--blue);margin-bottom:8px;}
+.focus-item{display:flex;gap:7px;font-size:13px;color:var(--white2);margin-bottom:6px;line-height:1.5;}
+.check-list-item{display:flex;gap:9px;margin-bottom:8px;align-items:flex-start;}
+
+/* UTIL */
+hr{border:none;border-top:1px solid var(--border3);margin:14px 0;}
+.hidden{display:none!important;}
+.glow-blue{text-shadow:0 0 20px rgba(26,106,255,0.5);}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboard" class="onboard-wrap hidden">
+  <div class="ob-logo">ENDURE</div>
+  <div class="ob-tagline">BJJ Progress System</div>
+  <div class="ob-line"></div>
+  <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+
+  <div class="ob-step active" id="step1">
+    <div class="ob-q">What's your name?</div>
+    <div class="ob-hint">Personalizes your tracker. Keeps your data separate from teammates on the same device.</div>
+    <input class="ob-input" id="ob-name" placeholder="First name or nickname" maxlength="30">
+    <button class="btn-next" onclick="obNext(1)">NEXT →</button>
+  </div>
+
+  <div class="ob-step" id="step2">
+    <div class="ob-q">Belt & Experience</div>
+    <div class="ob-hint">Be honest — this shapes your focus areas and priorities.</div>
+    <label class="form-label-ob" style="margin-top:6px;">Belt Level</label>
+    <select class="ob-select" id="ob-belt">
+      <option value="white">White Belt</option>
+      <option value="blue">Blue Belt</option>
+      <option value="purple">Purple Belt</option>
+      <option value="brown">Brown Belt</option>
+      <option value="black">Black Belt</option>
+    </select>
+    <label class="form-label-ob">Years Training</label>
+    <select class="ob-select" id="ob-years">
+      <option value="less1">Less than 1 year</option>
+      <option value="1-2">1–2 years</option>
+      <option value="2-4">2–4 years</option>
+      <option value="4-6">4–6 years</option>
+      <option value="6plus">6+ years</option>
+    </select>
+    <label class="form-label-ob">Days per week training</label>
+    <select class="ob-select" id="ob-days">
+      <option value="1-2">1–2 days</option>
+      <option value="3-4">3–4 days</option>
+      <option value="5-6">5–6 days</option>
+      <option value="7">Every day</option>
+    </select>
+    <button class="btn-next" onclick="obNext(2)">NEXT →</button>
+    <button class="btn-back" onclick="obBack(2)">← Back</button>
+  </div>
+
+  <div class="ob-step" id="step3">
+    <div class="ob-q">Training Style</div>
+    <div class="ob-hint">Select all that apply.</div>
+    <div class="check-grid">
+      <div class="check-item" onclick="toggleOb(this)" data-val="gi"><div class="check-box">✓</div><div><div class="check-lbl">Gi</div><div class="check-sub">Traditional</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="nogi"><div class="check-box">✓</div><div><div class="check-lbl">No-Gi</div><div class="check-sub">Shorts + rashguard</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="comp"><div class="check-box">✓</div><div><div class="check-lbl">Competitor</div><div class="check-sub">I enter tournaments</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="hobby"><div class="check-box">✓</div><div><div class="check-lbl">Hobbyist</div><div class="check-sub">Fun / fitness</div></div></div>
+    </div>
+    <button class="btn-next" onclick="obNext(3)">NEXT →</button>
+    <button class="btn-back" onclick="obBack(3)">← Back</button>
+  </div>
+
+  <div class="ob-step" id="step4">
+    <div class="ob-q">Positions You're Working</div>
+    <div class="ob-hint">Select everything you want to develop. Your move library builds from these.</div>
+    <div class="check-grid">
+      <div class="check-item" onclick="toggleOb(this)" data-val="half_guard"><div class="check-box">✓</div><div><div class="check-lbl">Half Guard</div><div class="check-sub">Bottom</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="closed_guard"><div class="check-box">✓</div><div><div class="check-lbl">Closed Guard</div><div class="check-sub">Bottom</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="open_guard"><div class="check-box">✓</div><div><div class="check-lbl">Open Guard</div><div class="check-sub">Spider / DLR / X</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="back_mount"><div class="check-box">✓</div><div><div class="check-lbl">Back Mount</div><div class="check-sub">Top</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="mount"><div class="check-box">✓</div><div><div class="check-lbl">Mount</div><div class="check-sub">Top</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="side_control"><div class="check-box">✓</div><div><div class="check-lbl">Side Control</div><div class="check-sub">Top</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="top_half"><div class="check-box">✓</div><div><div class="check-lbl">Top Half Guard</div><div class="check-sub">Top</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="turtle"><div class="check-box">✓</div><div><div class="check-lbl">Turtle</div><div class="check-sub">Attack & defense</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="leg_locks"><div class="check-box">✓</div><div><div class="check-lbl">Leg Locks</div><div class="check-sub">Ashi / heel hooks</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="takedowns"><div class="check-box">✓</div><div><div class="check-lbl">Takedowns</div><div class="check-sub">Standing</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="guard_passing"><div class="check-box">✓</div><div><div class="check-lbl">Guard Passing</div><div class="check-sub">Top transitions</div></div></div>
+      <div class="check-item" onclick="toggleOb(this)" data-val="escapes"><div class="check-box">✓</div><div><div class="check-lbl">Escapes</div><div class="check-sub">Getting out</div></div></div>
+    </div>
+    <button class="btn-next" onclick="obNext(4)">NEXT →</button>
+    <button class="btn-back" onclick="obBack(4)">← Back</button>
+  </div>
+
+  <div class="ob-step" id="step5">
+    <div class="ob-q">Biggest Weakness Right Now?</div>
+    <div class="ob-hint">One answer only — this drives your Focus Area priorities.</div>
+    <div class="check-grid">
+      <div class="check-item" onclick="selectOne(this)" data-val="getting_position"><div class="check-box">✓</div><div><div class="check-lbl">Getting to dominant position</div></div></div>
+      <div class="check-item" onclick="selectOne(this)" data-val="finishing"><div class="check-box">✓</div><div><div class="check-lbl">Finishing subs once I'm there</div></div></div>
+      <div class="check-item" onclick="selectOne(this)" data-val="passing"><div class="check-box">✓</div><div><div class="check-lbl">Guard passing</div></div></div>
+      <div class="check-item" onclick="selectOne(this)" data-val="escaping"><div class="check-box">✓</div><div><div class="check-lbl">Escaping bad positions</div></div></div>
+      <div class="check-item" onclick="selectOne(this)" data-val="scrambles"><div class="check-box">✓</div><div><div class="check-lbl">Reading scrambles</div></div></div>
+      <div class="check-item" onclick="selectOne(this)" data-val="consistency"><div class="check-box">✓</div><div><div class="check-lbl">Consistency / game plan</div></div></div>
+    </div>
+    <button class="btn-next" onclick="obNext(5)">BUILD MY TRACKER →</button>
+    <button class="btn-back" onclick="obBack(5)">← Back</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <div class="header">
+    <div class="header-top">
+      <div class="header-logo">
+        <div class="logo-text">ENDURE</div>
+        <div class="logo-sub">BJJ Progress System</div>
+        <div class="logo-line"></div>
+      </div>
+    </div>
+    <div class="user-pill" onclick="resetProfile()">
+      <div class="user-dot"></div>
+      <div>
+        <div class="user-name" id="hdr-name">—</div>
+        <div class="user-belt" id="hdr-belt">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="showTab('positions')">Positions</button>
+    <button class="nav-btn" onclick="showTab('chains')">My Chains</button>
+    <button class="nav-btn" onclick="showTab('sessions')">Sessions</button>
+    <button class="nav-btn" onclick="showTab('focus')">Focus</button>
+  </div>
+
+  <div class="content">
+
+    <!-- POSITIONS TAB -->
+    <div id="tab-positions">
+      <div class="sec-title">Position Library</div>
+      <p class="body-sm" style="margin-bottom:14px;">Select a position to see every known move, grip, chain, and what to do when it fails.</p>
+      <div class="pos-tabs" id="pos-tabs-bar"></div>
+      <div id="pos-content"></div>
+    </div>
+
+    <!-- MY CHAINS TAB -->
+    <div id="tab-chains" class="hidden">
+      <div class="sec-title">My Chains</div>
+      <p class="body-sm" style="margin-bottom:14px;">Your personal system — built from your selected positions. Every road leads back to your A-game.</p>
+      <div class="pos-tabs" id="my-chain-tabs"></div>
+      <div id="my-chain-content"></div>
+    </div>
+
+    <!-- SESSIONS TAB -->
+    <div id="tab-sessions" class="hidden">
+      <div class="sec-title">Session Log</div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num" id="s-total">0</div><div class="stat-lbl">Sessions</div></div>
+        <div class="stat-box"><div class="stat-num" id="s-avg">—</div><div class="stat-lbl">Avg Rating</div></div>
+        <div class="stat-box"><div class="stat-num" id="s-week">0</div><div class="stat-lbl">This Week</div></div>
+      </div>
+      <button class="btn-log" id="btn-new" onclick="toggleForm(true)">+ LOG SESSION</button>
+      <div id="sess-form" class="card hidden">
+        <div class="sec-title" style="font-size:16px;margin-bottom:12px;">New Session</div>
+        <div class="form-row">
+          <div><label class="form-label">Date</label><input type="date" class="f-input" id="ns-date"></div>
+          <div><label class="form-label">Type</label>
+            <select class="f-select" id="ns-type">
+              <option>Free Rolling</option><option>Positional</option><option>Drilling</option>
+              <option>Technique Class</option><option>Competition Prep</option><option>No-Gi</option>
+            </select>
+          </div>
+        </div>
+        <div class="f-group">
+          <label class="form-label">Moves Worked</label>
+          <div class="tag-grid" id="ns-moves"></div>
+        </div>
+        <div class="f-group">
+          <label class="form-label">What Worked</label>
+          <textarea class="f-textarea" id="ns-wins" placeholder="Chains that clicked, timing, positions you dominated..."></textarea>
+        </div>
+        <div class="f-group">
+          <label class="form-label">Gaps / What Failed</label>
+          <textarea class="f-textarea" id="ns-gaps" placeholder="What got shut down, what escaped, what felt off..."></textarea>
+        </div>
+        <div class="f-group">
+          <label class="form-label">Focus For Next Session</label>
+          <input class="f-input" id="ns-focus" placeholder="One specific thing to fix...">
+        </div>
+        <div class="f-group">
+          <label class="form-label">Session Rating</label>
+          <div class="r-row">
+            <div class="r-dot" data-r="1" onclick="setR(1)">1</div>
+            <div class="r-dot" data-r="2" onclick="setR(2)">2</div>
+            <div class="r-dot" data-r="3" onclick="setR(3)">3</div>
+            <div class="r-dot" data-r="4" onclick="setR(4)">4</div>
+            <div class="r-dot sel" data-r="5" onclick="setR(5)">5</div>
+          </div>
+        </div>
+        <button class="btn-save" onclick="saveSess()">SAVE SESSION</button>
+        <button class="btn-cancel" onclick="toggleForm(false)">Cancel</button>
+      </div>
+      <div id="sess-list"></div>
+    </div>
+
+    <!-- FOCUS TAB -->
+    <div id="tab-focus" class="hidden">
+      <div class="sec-title">Focus Areas</div>
+      <div id="focus-gaps"></div>
+      <div id="focus-priority"></div>
+      <hr>
+      <div class="sub-label" style="margin-top:12px;">PROGRESS CHECKLIST</div>
+      <div class="card" id="focus-check"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── FULL POSITION DATA ──────────────────────────────────────────────────────
+
+const POSITIONS = {
+  half_guard:{
+    label:'Half Guard',
+    sub:'Bottom position — one of BJJ\'s most versatile guards',
+    gi:true, nogi:true,
+    variations:['Standard Half Guard','Z-Guard / Knee Shield','Deep Half Guard','Lockdown (Eddie Bravo)'],
+    moves:[
+      {
+        name:'Knee Lever Sweep',
+        tags:['sweep','gi','nogi'],
+        desc:'Use the Z-guard knee shield to create frames and bait pressure, then lever their knee to sweep. Most effective when they drive into you.',
+        grips:[
+          'Gi: Collar grip (cross collar) with bottom hand to slow their posture',
+          'Outside arm: underhook on their far side or grip their sleeve',
+          'Legs: knee shield high on their chest (not hip), feet hooked on their ribs',
+          'No-gi: wrist control or underhook instead of collar'
+        ],
+        chain:[
+          {nodes:['Z-Guard → bait pressure','Knee lever on trapped leg','They off-balance','Come up top — knee cut or back take 🎯'],branches:['Land top half → underhook battle → knee cut pass','Land knee cut → they go to knees → seatbelt → back mount']},
+        ],
+        success:'You land top half or knee cut. Win underhook immediately. Drive knee through to side control. If they go to knees — slap seatbelt, take back.',
+        fail:[
+          {trigger:'They post hand and base out',response:'Don\'t force — arm drag that posted arm. If they resist the drag, trap the same arm and transition knee lever sweep using their resistance as the force.'},
+          {trigger:'They flatten your knee shield',response:'Dive to deep half immediately. Head to hip, shoulder past thigh. Homer Simpson or waiter sweep.'},
+          {trigger:'They back away / create distance',response:'Come up on single leg (underhook + head outside). They sprawl → sit out → back take.'}
+        ]
+      },
+      {
+        name:'Arm Drag → Back Take',
+        tags:['transition','gi','nogi'],
+        desc:'From half guard or Z-guard, use a 2-on-1 grip to drag their arm across your body, exposing their back. If it fails and they push back into you, trap that same arm for the knee lever sweep.',
+        grips:[
+          'Both hands grip their near wrist (above the wrist, not on it)',
+          'Pull across your centerline — don\'t reach out to them',
+          'No-gi: same grip, use friction and body positioning',
+          'Gi: sleeve grip to set up the drag, then release to underhook'
+        ],
+        chain:[
+          {nodes:['Half guard','2-on-1 arm drag grip','Pull arm across body','They rotate — seatbelt → back mount 🎯'],branches:['Back take fails → sit out scramble → re-read position','They turtle → clock choke threat → back take']},
+          {nodes:['Arm drag attempt','They resist and push back INTO you','Trap that same arm','Transition to knee lever sweep 🎯'],branches:['Sweep lands → top position → knee cut → back take','They base out → underhook → dogfight → back take']}
+        ],
+        success:'Seatbelt is on. In gi — grab collar immediately. Run bow & arrow / collar choke chain.',
+        fail:[
+          {trigger:'They feel the drag and pull arm back hard',response:'Go with the momentum — hip bump sweep. Their pulling energy lifts them forward.'},
+          {trigger:'They underhook and try to drive through',response:'Duck under their underhook → spin behind → back take.'}
+        ]
+      },
+      {
+        name:'Old School Sweep (Underhook Sweep)',
+        tags:['sweep','gi','nogi'],
+        desc:'Classic Gordo sweep. Win the underhook, control their far ankle, drive into them and tilt them over their trapped leg.',
+        grips:[
+          'Top arm: deep underhook — your hand grabs their lat / belt',
+          'Bottom arm: reach through their legs, grip their far ankle',
+          'Gi: belt grip or ankle grip both work',
+          'No-gi: ankle grip — keep it tight to prevent them stepping out'
+        ],
+        chain:[
+          {nodes:['Win underhook','Grip far ankle','Drive chest into them','Tilt and come up top 🎯'],branches:['Top position → knee cut → side control','They post → kimura on posting arm']},
+        ],
+        success:'Come up top. Secure base before hunting submissions. They\'ll often go to turtle — read it.',
+        fail:[
+          {trigger:'They base out with far leg and stop the tilt',response:'Release ankle, come up on single leg. Drive through and finish the takedown.'},
+          {trigger:'They whizzer your underhook',response:'Duck under the whizzer → spin to back → seatbelt.'}
+        ]
+      },
+      {
+        name:'Electric Chair Sweep (Lockdown)',
+        tags:['sweep','gi','nogi'],
+        desc:'Eddie Bravo\'s lockdown sweep. Force a hip extension on their trapped leg, creating extreme discomfort and forcing them to posture up — creating the sweep.',
+        grips:[
+          'Lockdown: figure-four your legs on their trapped leg',
+          'Far underhook with top arm',
+          'Bottom arm posts on the mat for base',
+          'Drive your hips away from them to extend their trapped leg'
+        ],
+        chain:[
+          {nodes:['Lockdown established','Hip extension — force their trapped leg straight','They posture up to relieve pressure','Come up for dogfight 🎯'],branches:['Dogfight → sit out → back take','Dogfight → hip bump → mount','Electric chair finishes → top position']},
+        ],
+        success:'Dogfight position established. Their back is exposed. One sit-out = back mount.',
+        fail:[
+          {trigger:'They pull their leg free before lockdown is tight',response:'Transition to standard half guard underhook game.'},
+          {trigger:'They smash weight down to neutralize',response:'Go to flat half guard → underhook → old school sweep.'}
+        ]
+      },
+      {
+        name:'Deep Half Guard Entry & Sweeps',
+        tags:['sweep','gi','nogi'],
+        desc:'Popularized by Jeff Glover and Bernardo Faria. Dive under their hips when they flatten you. Extremely hard to stop once properly established.',
+        grips:[
+          'Both arms around their far leg — your near shoulder goes under their hips',
+          'Head goes to their far hip (not near hip)',
+          'Shoulder must be PAST their thigh — too shallow = too much pressure',
+          'No-gi: same entry, tighter body position required'
+        ],
+        chain:[
+          {nodes:['They flatten your knee shield','Dive under → deep half entry','Homer Simpson sweep (lift & roll backward)','Top position 🎯'],branches:['Come up on their side → knee cut','Top position → they turtle → back take']},
+          {nodes:['Deep half established','Waiter sweep (their foot on ground → lift it)','Roll forward over your shoulder','Top position 🎯'],branches:['Land in leg lock position (no-gi)','Top position → pass → side control']}
+        ],
+        success:'Come up top. You\'ll often land in quarter guard. Drive through to side control.',
+        fail:[
+          {trigger:'They post far hand and stop the Homer Simpson',response:'Switch to waiter sweep — their far foot is now on the ground, lift it.'},
+          {trigger:'They kimura your near arm in deep half',response:'Roll into the kimura (toward them) to relieve pressure → come up on their back.'}
+        ]
+      },
+      {
+        name:'Kimura Trap (Half Guard)',
+        tags:['submission','gi','nogi'],
+        desc:'John Danaher system. From half guard, secure a kimura grip. The threat alone opens sweeps, back takes, and the actual submission simultaneously.',
+        grips:[
+          'Near arm: figure-four kimura grip on their near arm',
+          'Your wrist on their wrist, their elbow in the crook of your elbow',
+          'Gi: you can also grip their sleeve to set up the figure-four',
+          'Lock it TIGHT before they can post — the grip is the position'
+        ],
+        chain:[
+          {nodes:['Z-guard → kimura grip secured','They posture to defend','Sweep using their posture OR','Kimura finish (rotate their arm behind back) 🎯'],branches:['They roll away from kimura → follow to back take','They stack → hip escape → reangle → finish']},
+          {nodes:['Kimura grip','They defend strongly','Transition to back take using kimura grip as handle 🎯'],branches:['Back take → bow & arrow chain','Armbar from the kimura grip position']}
+        ],
+        success:'The kimura grip controls the whole match from here. You have 3 threats at once. Stay patient.',
+        fail:[
+          {trigger:'They straighten the arm to defend kimura',response:'Switch to straight armbar — their arm is already extended.'},
+          {trigger:'They grip their own belt / gi to prevent rotation',response:'Break the grip with a figure-four rotation, or sweep first to break grips.'}
+        ]
+      },
+      {
+        name:'Darce / Brabo Escape → Back Take (Craig Jones)',
+        tags:['transition','gi','nogi'],
+        desc:'When they attempt a darce from top half guard, use their commitment to take their back. Their attack becomes your opportunity.',
+        grips:[
+          'Frame their hip with your bottom forearm — stop them driving across',
+          'Top arm threads OVER their locking arm (not under)',
+          'Chin to chest + head toward their hip during the transition',
+          'As you sit up: grab collar in gi for immediate bow & arrow threat'
+        ],
+        chain:[
+          {nodes:['They attempt darce from top half','Frame hip, tuck chin','Sit up INTO them (not away)','Seatbelt → back mount 🎯'],branches:['Gi: arrive with collar grip already secured','They bail → turtle read → back take']},
+          {nodes:['Late escape — figure four nearly locked','Tuck chin hard (2-3 seconds)','Frame + roll INTO them','Scramble → back take OR top position 🎯'],branches:[]}
+        ],
+        success:'Back mount with collar grip in gi. Bow & arrow is already half set up when you arrive.',
+        fail:[
+          {trigger:'They feel the escape and roll away',response:'Don\'t chase — read turtle. Clock choke threat → they react → back take.'},
+          {trigger:'Choke is too tight, can\'t escape',response:'Tap early. Reset. Drill the early window (Window 1) — catch it before the figure four locks.'}
+        ]
+      },
+      {
+        name:'Loop Choke (Gi Only)',
+        tags:['submission','gi'],
+        desc:'From bottom half guard, use their lapel to choke them. Effective when they drive their head into you and create the space for the grip.',
+        grips:[
+          'Grab their collar / lapel with near hand — fingers in, thumb out',
+          'Thread your elbow over their head as they pressure in',
+          'Lock your forearm across their neck',
+          'Gi only — requires their lapel for the choke'
+        ],
+        chain:[
+          {nodes:['Bottom half guard','They drive head into you','Collar grip + elbow over head','Loop choke — squeeze and hip escape 🎯'],branches:['Choke fails → they posture → Z-guard reset','They posture away → space for knee lever sweep']}
+        ],
+        success:'Squeeze and hip escape away simultaneously. The rotation tightens the choke.',
+        fail:[
+          {trigger:'They posture up before choke locks',response:'Use their posture — transition to knee lever sweep or sit up for arm drag.'}
+        ]
+      },
+      {
+        name:'Triangle Choke from Z-Guard',
+        tags:['submission','gi','nogi'],
+        desc:'From the knee shield Z-guard, when they try to push your knee down, use that energy to shoot the triangle.',
+        grips:[
+          'Knee shield must be HIGH (on their chest, not hip)',
+          'When they push knee down, hip escape and shoot triangle',
+          'Lock figure four — their arm IN with the triangle',
+          'Pull their head down to finish'
+        ],
+        chain:[
+          {nodes:['Z-Guard knee shield','They push knee down','Hip escape + triangle shoot','Triangle finish 🎯'],branches:['They posture → armbar','They stack → omoplata','They stack hard → roll to omoplata']}
+        ],
+        success:'Keep hips at 45 degrees, not flat. Pull their head down. Squeeze.',
+        fail:[
+          {trigger:'They posture up out of the triangle',response:'Armbar on the trapped arm — swing hip and extend.'},
+          {trigger:'They stack your hips',response:'Hip escape to reangle OR roll to omoplata.'}
+        ]
+      }
+    ]
+  },
+  back_mount:{
+    label:'Back Mount',
+    sub:'Highest scoring, highest % submission position in BJJ',
+    gi:true, nogi:true,
+    variations:['Hooks (both feet on hips)','Body Triangle','Seated back control','Standing back control'],
+    moves:[
+      {
+        name:'Bow & Arrow Choke (Gi)',
+        tags:['submission','gi'],
+        desc:'The highest % gi submission in competition. Break posture BEFORE gripping collar. Most people fail by attacking before control is settled.',
+        grips:[
+          'Top hand: deep cross collar grip — 4 fingers in, knuckles on neck',
+          'Bottom hand: grip their far knee / leg (not the pants — the knee itself)',
+          'Break posture by pulling collar toward you BEFORE you kick the leg',
+          'Kick their far leg away as you rotate for the finish'
+        ],
+        chain:[
+          {nodes:['Seatbelt established','Break posture (collar pull)','Deep collar grip + knee grip','Kick leg, rotate — bow & arrow 🎯'],branches:['They defend collar → rear collar choke setup','They roll → armbar from back','Body triangle prevents most rolls']},
+        ],
+        success:'Kick their leg away, lean back. The leverage is in the rotation, not the squeeze.',
+        fail:[
+          {trigger:'They defend both hands high — can\'t get collar',response:'Switch to RNC. Both hands high = elbows out = arm trap opportunity.'},
+          {trigger:'They roll/invert to face you',response:'Body triangle should prevent this. If they roll — armbar from back as they invert.'},
+          {trigger:'They grip their own collar to stop you',response:'Peel their grip finger by finger, or switch to same-side collar choke.'}
+        ]
+      },
+      {
+        name:'Rear Naked Choke (RNC)',
+        tags:['submission','nogi','gi'],
+        desc:'Most % submission across all grappling. Get the choking arm under the chin — if chin is down, work to expose the neck.',
+        grips:[
+          'Choking arm: under chin, crook of elbow on centerline of neck',
+          'Supporting arm: behind their head, hand grips your own bicep',
+          'Squeeze your elbows TOGETHER, not just inward',
+          'Body triangle or strong hooks to prevent them escaping while setting up'
+        ],
+        chain:[
+          {nodes:['Seatbelt → hooks in','Work choking arm under chin','Lock RNC grip (arm behind head)','Squeeze — RNC 🎯'],branches:['They defend chin → arm trap → finish','They roll → follow them → re-establish']},
+        ],
+        success:'The finish is elbows squeezing together, not pulling back. Stay calm and patient.',
+        fail:[
+          {trigger:'They tuck chin — can\'t get under',response:'Arm trap: pull both arms across body, use straight jacket. Then flatten hand to access neck.'},
+          {trigger:'They posture and create space',response:'Body triangle to lock hips. Then reset the choke attempt.'}
+        ]
+      },
+      {
+        name:'Rear Collar Choke (Gi)',
+        tags:['submission','gi'],
+        desc:'Alternative to bow & arrow. One deep collar grip from behind — slide forearm across neck and squeeze.',
+        grips:[
+          'Single collar grip — deep, 4 fingers in',
+          'Forearm slides across the back of their neck',
+          'Your other arm supports — palm on back of their head',
+          'Lean back and pull collar toward your chest'
+        ],
+        chain:[
+          {nodes:['Seatbelt','Single deep collar grip','Forearm across back of neck','Lean back — collar choke 🎯'],branches:['Fails → bow & arrow setup','Fails → arm trap → RNC']}
+        ],
+        success:'Often catches people who are defending bow & arrow. Surprise factor is high.',
+        fail:[
+          {trigger:'They post chin and defend',response:'Switch to bow & arrow — their hands are busy defending collar.'}
+        ]
+      },
+      {
+        name:'Arm Trap / Straight Jacket',
+        tags:['submission','gi','nogi'],
+        desc:'When they defend chokes with both hands, trap both arms across their body and choke with your hand access to the neck.',
+        grips:[
+          'Pull their defending hands across their body (to their opposite hip)',
+          'Trap with your underhook arm — pin both their wrists to their belly',
+          'Flatten top hand and slide to neck',
+          'Squeeze your forearm across the neck'
+        ],
+        chain:[
+          {nodes:['They defend choke — hands high','Pull arms across to opposite hip','Straight jacket — both arms trapped','Flatten hand → neck access → choke 🎯'],branches:['Choke from straight jacket','Armbar when one arm opens']}
+        ],
+        success:'Stay calm. The trap is a process, not a single movement. Patience wins.',
+        fail:[
+          {trigger:'They fight the arm trap vigorously',response:'Use their fighting energy — triangle from back when their arm opens.'}
+        ]
+      },
+      {
+        name:'Armbar from Back',
+        tags:['submission','gi','nogi'],
+        desc:'When choke attempts fail and they flare an elbow, switch to armbar. Can transition back to back control if needed.',
+        grips:[
+          'Kimura grip on their near arm (figure four)',
+          'Swing top leg over their head',
+          'Keep their thumb pointing up for the finish',
+          'Hips UP into their elbow — squeeze knees together'
+        ],
+        chain:[
+          {nodes:['Choke fails — they flare elbow','Kimura grip on near arm','Swing leg over head','Armbar — hips up 🎯'],branches:['Armbar fails → return to back control','They posture out → triangle from back']}
+        ],
+        success:'The kimura grip gives you control even if they roll. You can return to back mount from here.',
+        fail:[
+          {trigger:'They roll toward you to escape',response:'Go with them. Maintain back mount — you\'re now on top of them.'}
+        ]
+      },
+      {
+        name:'Triangle from Back',
+        tags:['submission','gi','nogi'],
+        desc:'Advanced. When they trap your leg or you have a figure-four leg position, transition to a triangle choke using your legs.',
+        grips:[
+          'Figure-four leg position (not hooks)',
+          'Pull their arm across using seatbelt underhook',
+          'Lock triangle — their arm and neck inside your legs',
+          'Pull their head, squeeze'
+        ],
+        chain:[
+          {nodes:['Seatbelt + figure four legs','Pull arm across with underhook','Lock triangle around neck + arm','Triangle finish 🎯'],branches:['Armbar if triangle fails','Return to back hooks']}
+        ],
+        success:'Extremely hard to defend. Often a surprise finish when choke defense is strong.',
+        fail:[
+          {trigger:'They posture out of triangle',response:'Switch to armbar on the trapped arm.'}
+        ]
+      }
+    ]
+  },
+  closed_guard:{
+    label:'Closed Guard',
+    sub:'Bottom — classic control position with high submission rate',
+    gi:true, nogi:true,
+    variations:['Standard Closed Guard','High Guard','Rubber Guard (Eddie Bravo)'],
+    moves:[
+      {
+        name:'Triangle Choke',
+        tags:['submission','gi','nogi'],
+        desc:'Shoot when they posture up or try to pass. Control one arm in, one arm out. Angle is everything.',
+        grips:['Pull sleeve/wrist to keep one arm in','Collar grip to break their posture first','Hips at 45 degrees — not flat on your back','Pull their head down to finish — do not just squeeze'],
+        chain:[{nodes:['Closed guard','Break posture (collar pull)','Shoot triangle — one arm in one out','Triangle finish 🎯'],branches:['They posture up → armbar','They stack → omoplata / roll out','They pull arm → switch to armbar on that arm']}],
+        success:'Angle at 45, pull head, squeeze thighs together. The head pull matters as much as the squeeze.',
+        fail:[{trigger:'They stack and posture up',response:'Hip escape to reangle. Omoplata if they base hard.'},{trigger:'They pull arm out before you lock',response:'Armbar on the now-extended arm immediately.'}]
+      },
+      {
+        name:'Armbar from Closed Guard',
+        tags:['submission','gi','nogi'],
+        desc:'Classic. Break posture, control one arm, shoot hips up and over their head.',
+        grips:['Two hands on one wrist — wrist control','Collar grip to break posture','Hip escape to the side of the target arm','Squeeze knees, hips UP — not just pulling down'],
+        chain:[{nodes:['Break posture','Control near arm (wrist)','Hip escape to that side','Shoot hips up — armbar 🎯'],branches:['They posture out → triangle','They roll toward you → roll with them → maintain']}],
+        success:'The finish is hips UP into their elbow, knees squeezing, not just pulling the arm down.',
+        fail:[{trigger:'They posture out',response:'Triangle choke — they gave you the arm separation.'},{trigger:'They stack',response:'Hip escape, reangle. Or roll to omoplata.'}]
+      },
+      {
+        name:'Kimura from Closed Guard',
+        tags:['submission','gi','nogi'],
+        desc:'When they post a hand on the mat, grab it. Figure-four grip, sit up into them.',
+        grips:['Their wrist in your near hand','Your other arm over their arm, grip your own wrist','Sit UP into them — don\'t stay flat','Rotate their arm behind their back — small circle'],
+        chain:[{nodes:['They post hand on mat','Grab wrist immediately','Figure-four kimura grip','Sit up, rotate arm behind back — kimura 🎯'],branches:['They roll to escape → follow them → back take','Kimura fails → sweep using grip as handle','Transition to guillotine if they hunch forward']}],
+        success:'Small rotation — the finish doesn\'t need a big sweep. Their shoulder will go.',
+        fail:[{trigger:'They grip their own belt/gi',response:'Break grip finger by finger. Or sweep first, then finish on top.'},{trigger:'They roll out',response:'Follow the roll to back take. The kimura grip handles them into position.'}]
+      },
+      {
+        name:'Hip Bump Sweep',
+        tags:['sweep','gi','nogi'],
+        desc:'Explosive sit-up sweep. Best when they posture back. Creates back take and kimura opportunities.',
+        grips:['Sit up explosively — plant your far hand behind you','Grab their neck/head with near hand','Drive hip into them','Underhook as you come on top'],
+        chain:[{nodes:['They posture back','Explosive sit-up','Hip drive into them','Come up top 🎯'],branches:['They post hand → kimura on posted arm','Hip bump fails → guillotine as you sit up']}],
+        success:'The surprise is the key. Slow hip bump = easy to defend. Explosive = works at any level.',
+        fail:[{trigger:'They base out and post',response:'Kimura on the posted arm immediately.'}]
+      },
+      {
+        name:'Guillotine Choke',
+        tags:['submission','gi','nogi'],
+        desc:'When they shoot or drop their head, wrap and finish. Arm-in vs arm-out variations.',
+        grips:['Arm-out: head only in your arm crook','Arm-in: their arm + head — tighter but harder to finish','High elbow — your choking elbow points to ceiling','Squeeze with forearm, not bicep, against their throat'],
+        chain:[{nodes:['They drop head (shoot/pass attempt)','Wrap neck — arm out or arm in','Pull guard OR stay standing','Squeeze and arch back 🎯'],branches:['Fails → arm-in anaconda','They posture out → pull to mount → attacks']}],
+        success:'High guard (lock your guard HIGH on their body) squeezes their posture and tightens the choke.',
+        fail:[{trigger:'They posture up and break',response:'Transition to high guard. Squeeze with hips, not just arms.'},{trigger:'They stack into you',response:'Arm-in variation is harder to posture out of. Switch grips.'}]
+      },
+      {
+        name:'Arm Drag to Back Take',
+        tags:['transition','gi','nogi'],
+        desc:'2-on-1 their arm, drag across your centerline. Works especially well when they reach to grip.',
+        grips:['Both hands above their wrist','Pull toward your opposite hip — don\'t reach to them','Use their reach energy — drag as they reach','Hip escape same direction as drag'],
+        chain:[{nodes:['They reach for grip','2-on-1 arm drag','Pull across body, hip escape','Seatbelt → back mount 🎯'],branches:['They resist drag → hip bump sweep','They retreat → reopen guard → reset']}],
+        success:'The drag works WITH their energy. If they\'re passive, you need to bait the reach first.',
+        fail:[{trigger:'They resist and pull arm back',response:'Hip bump sweep — their pulling lifts them forward into you.'}]
+      }
+    ]
+  },
+  mount:{
+    label:'Mount',
+    sub:'Top dominant position — 4 points in competition',
+    gi:true, nogi:true,
+    variations:['Low Mount','High Mount','S-Mount','Technical Mount'],
+    moves:[
+      {
+        name:'Cross Collar Choke (Gi)',
+        tags:['submission','gi'],
+        desc:'Roger Gracie\'s signature. One deep grip, second grip across. Most underutilized high-% submission in gi. Requires deep, patient grip work.',
+        grips:['First grip: 4 fingers in opposite collar — as deep as possible','Second grip: same side collar — cross over the first arm','Elbows CLOSE together as you finish','Forehead to mat — drop head to apply pressure'],
+        chain:[{nodes:['High mount','First deep collar grip','Second cross collar grip','Elbows close, forehead to mat 🎯'],branches:['They bridge → post your head → maintain mount','They frame → work deeper grips patiently']}],
+        success:'The depth of the first grip is everything. Knuckles should be on their neck, not palm.',
+        fail:[{trigger:'They frame and prevent you settling grips',response:'Gift wrap: take the arm they frame with, fold it behind their head.'},{trigger:'They bridge to escape',response:'Post your head on the mat on their side. Kill the bridge, reset.'}]
+      },
+      {
+        name:'Americana (Keylock)',
+        tags:['submission','gi','nogi'],
+        desc:'First mount submission most people learn. Works best from low mount when they\'re defending with bent arms.',
+        grips:['Wrist flat on mat above their head','Pinch their elbow to the mat with your chest','Figure-four your arm over theirs','Slide the arm in a small U-shape toward their hip'],
+        chain:[{nodes:['Low mount','They defend with bent arms','Americana grip (figure four)','Small U-rotation toward hip 🎯'],branches:['They straighten arm → armbar','Americana → S-mount → armbar chain']}],
+        success:'Keep their elbow ON the mat throughout. Small rotation, not big sweep.',
+        fail:[{trigger:'They straighten arm to defend',response:'Armbar immediately — the straightened arm is ready for it. Transition to S-mount.'}]
+      },
+      {
+        name:'S-Mount Armbar',
+        tags:['submission','gi','nogi'],
+        desc:'Transition to S-mount when they push your knees or try to escape. The S-mount creates a high-% armbar.',
+        grips:['Pick up their head and place your knee under it','Other knee moves to their armpit','Control their wrist with both hands','Swing leg over head → armbar'],
+        chain:[{nodes:['High mount','They push your knee / try to escape','Transition to S-mount (knee under head, knee in armpit)','Control wrist → swing leg → armbar 🎯'],branches:['They turn to face down → take back','Americana → S-mount → armbar as a chain']}],
+        success:'The S-mount pressure on their chest makes the arm defense very hard.',
+        fail:[{trigger:'They turn away from armbar',response:'Follow them — they\'re giving you their back. Seatbelt immediately.'}]
+      },
+      {
+        name:'Ezekiel Choke (Gi)',
+        tags:['submission','gi'],
+        desc:'Unique to gi. Sleeve + forearm across the throat. Catches people completely off guard from mount.',
+        grips:['Thread your sleeve-side hand INSIDE your own sleeve','Other forearm presses against their throat','Gi sleeve creates the choking surface','Base down tight before attempting — they\'ll bridge'],
+        chain:[{nodes:['Mount with good base','Thread hand inside sleeve','Forearm across throat','Squeeze and drop weight 🎯'],branches:['They defend → cross collar choke setup','They bridge → post head → maintain mount']}],
+        success:'The surprise factor is massive. Drill the grip so it\'s fast — slow grips give them time to defend.',
+        fail:[{trigger:'They push your arms away before grip sets',response:'Cross collar choke — their hands are now busy defending.'}]
+      },
+      {
+        name:'Mounted Triangle',
+        tags:['submission','gi','nogi'],
+        desc:'When in high mount and they try to sneak an arm under your leg — lock the triangle.',
+        grips:['High mount — knee pressing on their arm','They try to sneak arm under your leg','Lock figure-four triangle over their arm + neck','Pull head, squeeze'],
+        chain:[{nodes:['High mount','They sneak arm under your leg','Lock triangle — arm + neck inside','Finish — pull head 🎯'],branches:['Triangle fails → armbar on trapped arm']}],
+        success:'Often a surprise finish. Keep high mount pressure to bait the arm sneaking attempt.',
+        fail:[{trigger:'Triangle not tight enough',response:'Armbar on their arm that\'s inside the triangle.'}]
+      }
+    ]
+  },
+  side_control:{
+    label:'Side Control',
+    sub:'Top — dominant passing destination',
+    gi:true, nogi:true,
+    variations:['Standard Side Control','Reverse Kesa','Kesa Gatame','North-South'],
+    moves:[
+      {
+        name:'Breadcutter Choke (Gi)',
+        tags:['submission','gi'],
+        desc:'Thread their own lapel under their neck. Extremely tight choke — very hard to defend when set up correctly.',
+        grips:['Underhook + cross face to flatten them first','Thread far lapel under their neck with near hand','Pull lapel toward you while pushing their head away','Other hand presses on far shoulder'],
+        chain:[{nodes:['Side control with cross face + underhook','Thread far lapel under neck','Pull lapel, push head away','Breadcutter 🎯'],branches:['They turn in → mount → Ezekiel','They turn out → north-south kimura']}],
+        success:'Get the cross face and underhook FIRST. Without these, they can turn and prevent the lapel thread.',
+        fail:[{trigger:'They turn into you to prevent lapel thread',response:'Take mount. They turned in — mount is right there.'}]
+      },
+      {
+        name:'Near Side Armbar',
+        tags:['submission','gi','nogi'],
+        desc:'From side control, transition to knee on belly, isolate near arm, swing leg over for armbar.',
+        grips:['Knee on belly first to elevate them','Control near arm with both hands','Step over head with far leg','Hips up, squeeze knees, armbar 🎯'],
+        chain:[{nodes:['Side control','Knee on belly','Isolate near arm','Armbar 🎯'],branches:['They turn away → take back','Armbar fails → kimura on same arm']}],
+        success:'The knee on belly creates panic and movement — use their scramble energy.',
+        fail:[{trigger:'They turn away to escape armbar',response:'Seatbelt immediately. They just gave you their back.'}]
+      },
+      {
+        name:'North-South Kimura',
+        tags:['submission','gi','nogi'],
+        desc:'Transition to north-south position, isolate the far arm, kimura finish.',
+        grips:['Walk toward their head into north-south','Figure-four on their far arm','Keep their elbow ABOVE their shoulder','Small rotation toward mat — finish'],
+        chain:[{nodes:['Side control','Walk to north-south','Figure-four kimura on far arm','Rotate arm — kimura 🎯'],branches:['They roll to escape → follow → back take','Kimura → transition to armbar if they extend']}],
+        success:'The walk to north-south must be deliberate. Don\'t let them re-guard during the transition.',
+        fail:[{trigger:'They grip their belt/gi',response:'Break finger by finger. Or return to side control and attack from a different angle.'}]
+      },
+      {
+        name:'Americana from Side Control',
+        tags:['submission','gi','nogi'],
+        desc:'When their near arm bends and they defend with it, pin the wrist and apply the Americana.',
+        grips:['Pin their wrist to the mat — don\'t allow it to move','Figure-four your arm over theirs','Keep elbow on mat throughout','Slide arm toward their hip in a U-shape'],
+        chain:[{nodes:['Side control','Near arm bends (they try to frame)','Pin wrist, figure-four Americana','U-rotation toward hip 🎯'],branches:['They straighten → kimura grip → armbar','Americana → transition to mount']}],
+        success:'Keep their elbow pinned. The moment the elbow lifts, the Americana releases.',
+        fail:[{trigger:'They straighten arm',response:'Kimura grip on the now-straight arm, or transition to side control kimura.'}]
+      }
+    ]
+  },
+  turtle:{
+    label:'Turtle',
+    sub:'Attacking & defending the turtle position',
+    gi:true, nogi:true,
+    variations:['Standard Turtle (all fours)','Modified Turtle (one knee up)'],
+    moves:[
+      {
+        name:'Clock Choke (Gi)',
+        tags:['submission','gi'],
+        desc:'Thread arm under their neck from the turtle, walk around their head (like a clock hand) to tighten.',
+        grips:['Near arm threads under their neck from the side','Palm on mat, forearm against throat','Walk your feet toward their head (clock hand motion)','Keep your chest on their back — weight down'],
+        chain:[{nodes:['They turtle','Arm under neck from side','Walk feet toward head','Clock choke tightens 🎯'],branches:['They roll away → follow → back mount','Clock choke threat → they react → back take']}],
+        success:'The walking motion does the tightening. You don\'t need to squeeze — the geometry does the work.',
+        fail:[{trigger:'They tuck chin before arm gets in',response:'Seatbelt immediately. Attempt back mount instead.'}]
+      },
+      {
+        name:'Seatbelt to Back Mount',
+        tags:['transition','gi','nogi'],
+        desc:'Primary back take from turtle. Drive your chest into their back, establish seatbelt, roll them to back mount.',
+        grips:['One arm over shoulder, one arm under armpit — seatbelt','Drive chest INTO their back — pressure','Hooks in or body triangle','Roll them to their side → back mount'],
+        chain:[{nodes:['They turtle','Seatbelt established','Drive chest to back, insert hooks','Roll to back mount 🎯'],branches:['They base out → body lock takedown','They stand → leg drag → back take']}],
+        success:'Chest to back pressure is everything. Without it they can create space and escape.',
+        fail:[{trigger:'They base hard and won\'t roll',response:'Body lock — arms around their waist, trip them back to the mat.'}]
+      },
+      {
+        name:'Defending Turtle → Come Up',
+        tags:['transition','gi','nogi'],
+        desc:'When you\'re turtled, don\'t stay there. Granby roll to guard OR sit out to square up.',
+        grips:['Frame with forearms on mat — protect your neck first','Granby: roll over one shoulder to recover guard','Sit out: post far arm, drive hip out, square up','Come up on single leg if you can get the underhook'],
+        chain:[{nodes:['You\'re in turtle','Frame + protect neck','Granby roll over shoulder OR sit out','Guard recovery OR square → underhook battle 🎯'],branches:['Granby → half guard → knee lever system','Sit out → scramble → read position → back take if possible']}],
+        success:'The granby is your safest option. Sit out only when you have underhook.',
+        fail:[{trigger:'They follow your granby roll',response:'Half guard on the other side. Run your half guard game from here.'}]
+      }
+    ]
+  },
+  leg_locks:{
+    label:'Leg Locks',
+    sub:'No-gi focused — modern meta, extremely high %',
+    gi:false, nogi:true,
+    variations:['Outside Ashi Garami','Inside Sankaku (50/50)','Saddle / Inside Heel Hook','Single Leg X'],
+    moves:[
+      {
+        name:'Outside Heel Hook',
+        tags:['submission','nogi'],
+        desc:'From outside ashi garami. Highest % leg lock in competition. Control the far knee, isolate the heel, rotate toward their toes.',
+        grips:['Far knee: your outside hand controls it — prevent them rolling','Near hand: cup the heel, not the ankle','Rotate your body toward their toes (not away)','Squeeze elbows together — heel hook is an elbow squeeze'],
+        chain:[{nodes:['Outside ashi entry (leg between their legs)','Control far knee','Cup heel with near hand','Rotate toward toes — heel hook 🎯'],branches:['They roll → inside ashi → inside heel hook','They stand up → trip back down → re-enter']}],
+        success:'The finish is elbows squeezing together, rotating toward their toes. Think: wring out a towel.',
+        fail:[{trigger:'They roll to escape',response:'Follow to inside ashi (saddle). Inside heel hook on the roll.'}]
+      },
+      {
+        name:'Inside Heel Hook (Saddle)',
+        tags:['submission','nogi'],
+        desc:'From inside sankaku / saddle position. Extremely high % — hardest leg lock to defend.',
+        grips:['Inside sankaku: both their leg between yours (figure four)','Heel cup with near hand — thumb pointing down','Rotate away from them (their toes point toward your head)','Elbows squeeze, rotate'],
+        chain:[{nodes:['Saddle position established','Cup heel, thumb down','Rotate away (their toes to your head)','Inside heel hook 🎯'],branches:['They try to stand → trip → maintain','They invert → outside heel hook']}],
+        success:'Only legal at brown/black belt in gi. No restriction in no-gi depending on ruleset — always check.',
+        fail:[{trigger:'They invert and face you',response:'They\'ve escaped to outside ashi. Transition to outside heel hook.'}]
+      },
+      {
+        name:'Straight Ankle Lock',
+        tags:['submission','gi','nogi'],
+        desc:'Legal at all belt levels. Underrated at higher levels — extremely useful as a chain-opener.',
+        grips:['Outside ashi position','Your arm wraps their ankle — crook of elbow on ankle bone','Gable grip your hands together','Lean back and arch — the pressure is on their Achilles'],
+        chain:[{nodes:['Outside ashi','Ankle lock grip (arm around ankle)','Gable grip, lean back and arch','Ankle lock 🎯'],branches:['They defend → transition to heel hook','They stand → trip back → re-enter']}],
+        success:'Point their toes to tighten. Lean back, don\'t just pull.',
+        fail:[{trigger:'They point their toes to defend',response:'Transition to heel hook — their ankle rotation sets it up.'}]
+      },
+      {
+        name:'Kneebar',
+        tags:['submission','gi','nogi'],
+        desc:'Legal in gi at purple belt+, no-gi depending on ruleset. High % from deep half guard and leg entanglements.',
+        grips:['Both arms wrap their leg — like a triangle with your arms','Their kneecap in your armpit','Both hands grip their shin/ankle','Arch your hips into the back of their knee'],
+        chain:[{nodes:['Deep half guard OR leg entanglement','Wrap their leg with both arms','Kneecap in armpit','Arch hips forward — kneebar 🎯'],branches:['They pull knee out → heel hook entry','Kneebar → transition to ashi']}],
+        success:'Kneecap in armpit is the key detail. Without it, the angle is wrong and they can pull out.',
+        fail:[{trigger:'They bend their knee to defend',response:'Transition to heel hook — bent knee is already in position.'}]
+      }
+    ]
+  },
+  guard_passing:{
+    label:'Guard Passing',
+    sub:'Top transitions — getting past their guard',
+    gi:true, nogi:true,
+    variations:['Standing passes','Knee-cut passes','Toreando passes','Leg drag'],
+    moves:[
+      {
+        name:'Knee Cut Pass',
+        tags:['transition','gi','nogi'],
+        desc:'High % pass at all levels. Drive knee across their thigh, underhook the far arm, flatten and pass.',
+        grips:['Near knee: grip their knee/pants to pin it','Far arm: underhook under their shoulder','Drive your cutting knee across their thigh','Crossface to flatten them as you pass'],
+        chain:[{nodes:['Knee cut grip','Drive knee across thigh','Underhook far arm + crossface','Side control 🎯'],branches:['They frame hard → Tozi pass (roll over frame)','They go to knees → seatbelt → back mount','They recover guard → leg drag reentry']}],
+        success:'The underhook and crossface simultaneously — do both at once, not sequentially.',
+        fail:[{trigger:'They frame your hip with their knee',response:'Tozi pass: roll over their frame, don\'t fight it.'}]
+      },
+      {
+        name:'Leg Drag Pass',
+        tags:['transition','gi','nogi'],
+        desc:'Pull their legs to one side and step through. Works against most open guards.',
+        grips:['Grip both ankles or knees','Drag their legs hard to your hip','Step through the gap','Knee slice to side control'],
+        chain:[{nodes:['Open guard','Both ankle/knee grips','Drag legs to your hip','Step through → side control 🎯'],branches:['They recover guard → repeat drag','They turn → back take']}],
+        success:'The drag must be forceful and fast — slow drags give them time to recover.',
+        fail:[{trigger:'They recover guard quickly',response:'Immediately re-grip and drag again. Make them recover 5 times in a row — they\'ll tire.'}]
+      },
+      {
+        name:'Toreando (Bullfighter) Pass',
+        tags:['transition','gi','nogi'],
+        desc:'Push their legs to one side, skip around to the opposite side.',
+        grips:['Both knee grips (gi: pants grips)','Push legs away to one side','Skip your feet to opposite side','Knee slice or hip pressure to finish'],
+        chain:[{nodes:['Grip both knees','Push legs away to one side','Skip to opposite side','Side control 🎯'],branches:['They recover → repeat or switch to leg drag','Combine with leg drag for double threat']}],
+        success:'Combine with leg drag. Push one way, drag the other — they can\'t defend both.',
+        fail:[{trigger:'They follow your skip and recover',response:'Leg drag on the opposite side.'}]
+      },
+      {
+        name:'Tozi (Running Man) Pass',
+        tags:['transition','gi','nogi'],
+        desc:'When they frame your hip during a pass, roll over their frame instead of fighting it.',
+        grips:['They frame your hip with their knee/shin','Underhook their far arm','Roll over their framing leg','Land in mount or side control'],
+        chain:[{nodes:['Knee cut pass','They frame hip','Tozi: roll over their frame','Mount 🎯'],branches:['Mount → Ezekiel / cross collar chain','They escape → take back']}],
+        success:'Go WITH their frame, not against it. The roll uses their frame as a lever.',
+        fail:[{trigger:'They roll with you and recover guard',response:'Leg drag on the far side.'}]
+      }
+    ]
+  },
+  takedowns:{
+    label:'Takedowns',
+    sub:'Standing — getting the fight to the ground on your terms',
+    gi:true, nogi:true,
+    variations:['Collar tie / Grip fight','Single leg','Double leg','Body lock'],
+    moves:[
+      {
+        name:'Collar Drag to Back Take (Gi)',
+        tags:['transition','gi'],
+        desc:'When they reach for grips, collar drag them. Their forward reach + your drag = they rotate and expose their back.',
+        grips:['Near collar grip with one hand','As they reach — pull their collar toward your hip','They rotate → seatbelt immediately','Back mount before they can re-face you'],
+        chain:[{nodes:['Grip fight','They reach aggressively','Collar drag — pull to your hip','They rotate → seatbelt → back mount 🎯'],branches:['Back take fails → follow their scramble','They base → trip to mat → top position']}],
+        success:'Timing is everything. The drag must come exactly AS they reach — not before or after.',
+        fail:[{trigger:'They pull collar back and don\'t rotate',response:'Hip throw entry — their pull energy feeds the throw.'}]
+      },
+      {
+        name:'Single Leg Takedown',
+        tags:['transition','gi','nogi'],
+        desc:'Level change, grab one leg, finish with trip or run the pipe.',
+        grips:['Level change — drop level first (not just bend over)','Grip behind their knee with both hands','Head on the outside of their hip (outside single)','Run the pipe or trip for the finish'],
+        chain:[{nodes:['Level change','Grab behind knee — single leg','Run the pipe OR trip','Top position 🎯'],branches:['They sprawl → sit out → back take','They whizzer → duck under → back take']}],
+        success:'Head position matters most. Head outside = outside single (safer). Head inside = high crotch entry.',
+        fail:[{trigger:'They sprawl hard',response:'Sit out: plant far hand, drive hip out, square up. If you get underhook, back take.'}]
+      },
+      {
+        name:'Body Lock Takedown',
+        tags:['transition','gi','nogi'],
+        desc:'Clinch both arms around their waist, trip or lift.',
+        grips:['Both arms around their waist — gable grip or S-grip','Chest to their chest, hips to their hips','Trip their far foot OR lift and put down','Maintain top position on the way down'],
+        chain:[{nodes:['Clinch → body lock','Step outside their foot','Trip or reap','Top position 🎯'],branches:['Body lock → lateral drop (gi)','Body lock → they try to hip toss → duck under → back take']}],
+        success:'Hip to hip contact first. If there\'s space between your hips, the trip won\'t work.',
+        fail:[{trigger:'They base wide and stop the trip',response:'Drive them forward into the mat using your chest pressure.'}]
+      }
+    ]
+  },
+  escapes:{
+    label:'Escapes',
+    sub:'Getting out of bad positions and recovering your game',
+    gi:true, nogi:true,
+    variations:['Side control escape','Mount escape','Back defense','Turtle defense'],
+    moves:[
+      {
+        name:'Side Control Escape (Shrimp to Guard)',
+        tags:['transition','gi','nogi'],
+        desc:'Frame first, then shrimp (hip escape). Create space, get a knee in, recover guard.',
+        grips:['Near forearm on their neck — not pushing, just framing','Far hand frames their hip','Shrimp away — don\'t pull, push the mat','Get knee inside as space opens'],
+        chain:[{nodes:['Bottom side control','Frame (forearm on neck, hand on hip)','Shrimp hard away from them','Knee inside → guard recovery 🎯'],branches:['Closed guard → your attack chain','Half guard → knee lever system']}],
+        success:'Frame first — without frames, shrimping just gives them more weight. Frame, THEN shrimp.',
+        fail:[{trigger:'They flatten you and you can\'t shrimp',response:'Granby roll to the other side. Or wait for their movement and time the shrimp.'}]
+      },
+      {
+        name:'Mount Escape (Elbow-Knee)',
+        tags:['transition','gi','nogi'],
+        desc:'Most reliable mount escape. Create space with a frame, slide knee through to half guard.',
+        grips:['Elbow frames against their inner thigh','Knee drives toward the elbow to create the tunnel','Slide through to half guard','Immediately go to underhook and start your half guard game'],
+        chain:[{nodes:['Bottom mount','Elbow frame vs inner thigh','Drive knee through the gap','Half guard → knee lever / underhook game 🎯'],branches:['Half guard → old school sweep','Half guard → deep half if they flatten']}],
+        success:'Don\'t try to go straight to closed guard — go to half guard first, then recover.',
+        fail:[{trigger:'They drop weight to close the gap',response:'Bridge hard first to create space, then elbow-knee.'}]
+      },
+      {
+        name:'Back Defense (Escape to Guard)',
+        tags:['transition','gi','nogi'],
+        desc:'Don\'t wait to escape back control. Act immediately while they\'re establishing control.',
+        grips:['Both hands protect the choking arm — two-on-one on their top arm','Slide hips DOWN and turn into them','Get your back to the mat — now you face them','Frame and recover guard immediately'],
+        chain:[{nodes:['They have back control','Two-on-one on top arm','Slide down, turn into them','Face them → guard recovery 🎯'],branches:['Half guard recovery → your system','Scramble → stand up → grip fight']}],
+        success:'Act EARLY. The longer they have back control, the harder the escape. Move immediately.',
+        fail:[{trigger:'They body triangle — can\'t slide down',response:'Face the body triangle: work the bottom leg, step over it. Then slide and turn.'}]
+      }
+    ]
+  }
+};
+
+const WEAKNESS_ADVICE = {
+  getting_position:{title:'Getting to Dominant Position',items:['Drill your 2 best entries 15 min after every class — entries beat technique','Do positional sparring starting neutral — job is to GET to position, not submit','Study entries on YouTube: pick 1 concept per week, drill it, test it, move on']},
+  finishing:{title:'Finishing Submissions',items:['Attack chains not single submissions — every defense opens the next attack','Break structure / posture BEFORE reaching for submission grip','The entry to the finish matters more than the finish itself — drill the entry']},
+  passing:{title:'Guard Passing',items:['Pick 1 pass and drill it against every guard style you face this month','Knee cut, toreando, leg drag — these 3 connect into each other as a system','Pass to a position not just past the guard — know where you\'re going before you get there']},
+  escaping:{title:'Escaping Bad Positions',items:['Drill early escapes (before they settle) not late ones','Frame first, THEN move — framing without moving is survival, moving without framing is thrashing','Go to half guard first from mount/side control, then recover closed guard from there']},
+  scrambles:{title:'Reading Scrambles',items:['Pre-program 2-3 scramble responses so you stop freezing mid-scramble','In scrambles: protect neck first, find underhook second, get to knees third','Slow roll at 30% and PAUSE when scrambles happen — analyze position in real time']},
+  consistency:{title:'Consistency & Game Plan',items:['Pick ONE A-game position and commit to it for 3 months — depth over breadth','Every round has a micro-goal — not just "roll well"','After each session: what worked, what failed, what to fix next. Write it. Patterns emerge fast.']}
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+
+let profile = {}, sessions = [], obSel = {}, currentR = 5, newMoves = [], openMove = {}, activeChainTab = null, activePosTab = null, activeMyChainTab = null;
+
+// ─── STORAGE ─────────────────────────────────────────────────────────────────
+
+function save(){ localStorage.setItem('endure_profile', JSON.stringify(profile)); localStorage.setItem('endure_sessions', JSON.stringify(sessions)); }
+function load(){ try{profile=JSON.parse(localStorage.getItem('endure_profile'))||{};}catch(e){profile={};} try{sessions=JSON.parse(localStorage.getItem('endure_sessions'))||[];}catch(e){sessions=[];} }
+
+// ─── ONBOARDING ──────────────────────────────────────────────────────────────
+
+function toggleOb(el){ const v=el.dataset.val; el.classList.toggle('sel'); obSel[v]=el.classList.contains('sel'); }
+function selectOne(el){ const wVals=['getting_position','finishing','passing','escaping','scrambles','consistency']; document.querySelectorAll('[data-val]').forEach(e=>{ if(wVals.includes(e.dataset.val)){e.classList.remove('sel'); delete obSel[e.dataset.val];} }); el.classList.add('sel'); obSel[el.dataset.val]=true; }
+
+function obNext(step){
+  if(step===1){ const n=document.getElementById('ob-name').value.trim(); if(!n){alert('Enter your name');return;} profile.name=n; }
+  if(step===2){ profile.belt=document.getElementById('ob-belt').value; profile.years=document.getElementById('ob-years').value; profile.days=document.getElementById('ob-days').value; }
+  if(step===3){ profile.style=Object.keys(obSel).filter(k=>['gi','nogi','comp','hobby'].includes(k)); }
+  if(step===4){ profile.positions=Object.keys(obSel).filter(k=>Object.keys(POSITIONS).includes(k)); if(!profile.positions.length){alert('Select at least one position');return;} }
+  if(step===5){ profile.weakness=Object.keys(obSel).find(k=>['getting_position','finishing','passing','escaping','scrambles','consistency'].includes(k))||'consistency'; save(); startApp(); return; }
+  document.getElementById('step'+step).classList.remove('active');
+  document.getElementById('step'+(step+1)).classList.add('active');
+  document.getElementById('prog').style.width=(step/5*100)+'%';
+}
+
+function obBack(step){ document.getElementById('step'+step).classList.remove('active'); document.getElementById('step'+(step-1)).classList.add('active'); document.getElementById('prog').style.width=((step-2)/5*100)+'%'; }
+
+// ─── APP ─────────────────────────────────────────────────────────────────────
+
+function startApp(){
+  document.getElementById('onboard').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  renderHeader();
+  renderPosTabs();
+  renderMyChainTabs();
+  renderSessions();
+  renderFocus();
+  document.getElementById('ns-date').value=new Date().toISOString().split('T')[0];
+}
+
+function renderHeader(){
+  document.getElementById('hdr-name').textContent=profile.name||'—';
+  const belt={white:'White Belt',blue:'Blue Belt',purple:'Purple Belt',brown:'Brown Belt',black:'Black Belt'}[profile.belt]||'—';
+  const years={'less1':'<1yr','1-2':'1-2yrs','2-4':'2-4yrs','4-6':'4-6yrs','6plus':'6+yrs'}[profile.years]||'';
+  document.getElementById('hdr-belt').textContent=[belt,years].filter(Boolean).join(' · ');
+}
+
+function showTab(tab){
+  ['positions','chains','sessions','focus'].forEach(t=>{document.getElementById('tab-'+t).classList.toggle('hidden',t!==tab);});
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{b.classList.toggle('active',['positions','chains','sessions','focus'][i]===tab);});
+  if(tab==='sessions') renderSessions();
+  if(tab==='focus') renderFocus();
+}
+
+// ─── POSITIONS TAB ───────────────────────────────────────────────────────────
+
+function renderPosTabs(){
+  const bar=document.getElementById('pos-tabs-bar');
+  const allPos=Object.keys(POSITIONS);
+  bar.innerHTML=allPos.map((k,i)=>`<button class="pos-tab ${i===0?'active':''}" onclick="selectPosTab('${k}',this)">${POSITIONS[k].label}</button>`).join('');
+  activePosTab=allPos[0];
+  renderPosContent(activePosTab);
+}
+
+function selectPosTab(key,el){
+  document.querySelectorAll('#pos-tabs-bar .pos-tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  activePosTab=key;
+  openMove={};
+  renderPosContent(key);
+}
+
+function renderPosContent(key){
+  const pos=POSITIONS[key];
+  const container=document.getElementById('pos-content');
+  if(!pos){container.innerHTML='';return;}
+  const giTag=pos.gi?'<span class="mtag mtag-gi">GI</span>':'';
+  const nogiTag=pos.nogi?'<span class="mtag mtag-nogi">NO-GI</span>':'';
+  let html=`<div class="card card-blue" style="margin-bottom:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--white);">${pos.label}</div>
+      <div style="display:flex;gap:4px;">${giTag}${nogiTag}</div>
+    </div>
+    <div class="body-sm" style="margin-bottom:8px;">${pos.sub}</div>
+    <div class="sub-label" style="margin-bottom:4px;">VARIATIONS</div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;">${pos.variations.map(v=>`<span style="font-size:10px;background:var(--bg5);border:1px solid var(--border3);color:var(--white4);padding:2px 7px;border-radius:3px;">${v}</span>`).join('')}</div>
+  </div>`;
+  pos.moves.forEach((move,mi)=>{
+    const isOpen=openMove[key]===mi;
+    const tags=move.tags.map(t=>{
+      if(t==='gi') return '<span class="mtag mtag-gi">GI</span>';
+      if(t==='nogi') return '<span class="mtag mtag-nogi">NO-GI</span>';
+      if(t==='sweep') return '<span class="mtag mtag-sweep">SWEEP</span>';
+      if(t==='submission') return '<span class="mtag mtag-sub">SUBMISSION</span>';
+      if(t==='transition') return '<span class="mtag mtag-trans">TRANSITION</span>';
+      return '';
+    }).join('');
+    html+=`<div class="move-card">
+      <div class="move-hd ${isOpen?'open':''}" onclick="toggleMove('${key}',${mi})">
+        <div class="move-title">${move.name}</div>
+        <div style="display:flex;align-items:center;gap:8px;"><div class="move-tags">${tags}</div><span style="color:var(--white5);font-size:12px;">${isOpen?'▲':'▼'}</span></div>
+      </div>`;
+    if(isOpen){
+      html+=`<div class="move-body">
+        <div class="move-section"><div class="ms-title">DESCRIPTION</div><div class="ms-text">${move.desc}</div></div>
+        <div class="grip-box"><div class="grip-title">GRIPS & SETUP</div>${move.grips.map(g=>`<div class="grip-item"><span style="color:var(--blue);flex-shrink:0;">›</span><span>${g}</span></div>`).join('')}</div>`;
+      move.chain.forEach(ch=>{
+        html+=`<div class="move-section"><div class="ms-title">CHAIN</div><div class="chain-box"><div class="chain-row">${ch.nodes.map((n,i)=>`<span class="cnode">${n}</span>${i<ch.nodes.length-1?'<span class="carrow">→</span>':''}`).join('')}</div>${ch.branches.map(b=>`<div class="cbranch">${b}</div>`).join('')}</div></div>`;
+      });
+      html+=`<div class="success-box"><div class="success-title">✅ WHEN IT WORKS</div>${move.success.split('.').filter(s=>s.trim()).map(s=>`<div class="success-item"><span style="color:#33aa33;flex-shrink:0;">›</span><span>${s.trim()}.</span></div>`).join('')}</div>`;
+      if(move.fail&&move.fail.length){
+        html+=`<div class="fail-box"><div class="fail-title">❌ WHEN IT FAILS — WHAT TO DO</div>`;
+        move.fail.forEach(f=>{
+          html+=`<div style="margin-bottom:8px;"><div style="font-size:11px;color:#cc5555;margin-bottom:3px;font-family:'Bebas Neue',sans-serif;letter-spacing:1px;">IF: ${f.trigger}</div><div class="fail-item"><span style="color:#cc5555;flex-shrink:0;">→</span><span>${f.response}</span></div></div>`;
+        });
+        html+=`</div>`;
+      }
+      html+=`</div>`;
+    }
+    html+=`</div>`;
+  });
+  container.innerHTML=html;
+}
+
+function toggleMove(key,mi){
+  openMove[key]=(openMove[key]===mi?null:mi);
+  renderPosContent(key);
+}
+
+// ─── MY CHAINS TAB ───────────────────────────────────────────────────────────
+
+function renderMyChainTabs(){
+  const userPos=profile.positions||[];
+  const bar=document.getElementById('my-chain-tabs');
+  if(!userPos.length){bar.innerHTML='';return;}
+  bar.innerHTML=userPos.map((k,i)=>`<button class="pos-tab ${i===0?'active':''}" onclick="selectChainTab('${k}',this)">${POSITIONS[k]?POSITIONS[k].label:k}</button>`).join('');
+  activeMyChainTab=userPos[0];
+  renderMyChainContent(activeMyChainTab);
+}
+
+function selectChainTab(key,el){
+  document.querySelectorAll('#my-chain-tabs .pos-tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  activeMyChainTab=key;
+  renderMyChainContent(key);
+}
+
+function renderMyChainContent(key){
+  const container=document.getElementById('my-chain-content');
+  const pos=POSITIONS[key];
+  if(!pos){container.innerHTML=`<div class="card"><p class="body-sm">No data for this position yet.</p></div>`;return;}
+  let html=`<div class="sub-label" style="margin-bottom:10px;">ALL CHAINS — ${pos.label.toUpperCase()}</div>`;
+  pos.moves.forEach(move=>{
+    html+=`<div class="card card-dim" style="margin-bottom:8px;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--white);margin-bottom:8px;">${move.name}</div>`;
+    move.chain.forEach(ch=>{
+      html+=`<div class="chain-box" style="margin-bottom:6px;"><div class="chain-row">${ch.nodes.map((n,i)=>`<span class="cnode">${n}</span>${i<ch.nodes.length-1?'<span class="carrow">→</span>':''}`).join('')}</div>${ch.branches.map(b=>`<div class="cbranch">${b}</div>`).join('')}</div>`;
+    });
+    html+=`</div>`;
+  });
+  container.innerHTML=html;
+}
+
+// ─── SESSIONS ────────────────────────────────────────────────────────────────
+
+function toggleForm(show){
+  document.getElementById('sess-form').classList.toggle('hidden',!show);
+  document.getElementById('btn-new').classList.toggle('hidden',show);
+  if(show){
+    newMoves=[];
+    const grid=document.getElementById('ns-moves');
+    const allMoves=[...new Set(Object.values(POSITIONS).flatMap(p=>p.moves.map(m=>m.name)))];
+    grid.innerHTML=allMoves.map(m=>`<button class="tag-btn" onclick="toggleSM(this,'${m.replace(/'/g,"\\'")}')">${m}</button>`).join('');
+    setR(3);
+  }
+}
+
+function toggleSM(el,m){ el.classList.toggle('sel'); newMoves=el.classList.contains('sel')?[...newMoves,m]:newMoves.filter(x=>x!==m); }
+function setR(r){ currentR=r; document.querySelectorAll('.r-dot').forEach(d=>d.classList.toggle('sel',parseInt(d.dataset.r)===r)); }
+
+function saveSess(){
+  const wins=document.getElementById('ns-wins').value.trim();
+  const gaps=document.getElementById('ns-gaps').value.trim();
+  if(!wins&&!gaps){alert('Add at least one note');return;}
+  sessions.unshift({id:Date.now(),date:document.getElementById('ns-date').value,type:document.getElementById('ns-type').value,moves:[...newMoves],wins,gaps,focus:document.getElementById('ns-focus').value.trim(),rating:currentR});
+  save();
+  toggleForm(false);
+  ['ns-wins','ns-gaps','ns-focus'].forEach(id=>document.getElementById(id).value='');
+  renderSessions();
+  renderFocus();
+}
+
+function renderSessions(){
+  const total=sessions.length;
+  const avg=total?(sessions.reduce((a,s)=>a+s.rating,0)/total).toFixed(1):'—';
+  const now=new Date(); const ws=new Date(now); ws.setDate(now.getDate()-now.getDay());
+  const week=sessions.filter(s=>new Date(s.date)>=ws).length;
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-avg').textContent=avg;
+  document.getElementById('s-week').textContent=week;
+  const list=document.getElementById('sess-list');
+  if(!sessions.length){list.innerHTML=`<div class="card"><p class="body-sm" style="text-align:center;padding:8px;">No sessions logged yet. Log your first session after training tonight.</p></div>`;return;}
+  list.innerHTML=sessions.map(s=>`<div class="sess-card">
+    <div class="sess-head"><div><div class="sess-date">${s.date}</div><div class="sess-type">${s.type}</div></div><div class="dots">${[1,2,3,4,5].map(r=>`<div class="dot ${r<=s.rating?'on':''}"></div>`).join('')}</div></div>
+    ${s.moves.length?`<div class="chips">${s.moves.map(m=>`<span class="chip">${m}</span>`).join('')}</div>`:''}
+    ${s.wins?`<div class="lbl-w">WHAT WORKED</div><div class="sess-text">${s.wins}</div>`:''}
+    ${s.gaps?`<div class="lbl-g">GAPS</div><div class="sess-text">${s.gaps}</div>`:''}
+    ${s.focus?`<div class="lbl-f">NEXT FOCUS</div><div class="sess-text" style="margin-bottom:0">${s.focus}</div>`:''}
+  </div>`).join('');
+}
+
+// ─── FOCUS ───────────────────────────────────────────────────────────────────
+
+function renderFocus(){
+  const recentGaps=sessions.slice(0,5).map(s=>s.gaps).filter(Boolean).slice(0,3);
+  const gapSec=document.getElementById('focus-gaps');
+  gapSec.innerHTML=recentGaps.length
+    ?`<div class="sub-label" style="color:#7a3a3a;margin-bottom:8px;">⚠ RECURRING GAPS FROM YOUR LOG</div>`+recentGaps.map(g=>`<div class="card" style="border-left:3px solid #cc3333;background:#0a0808;margin-bottom:8px;"><p class="body-sm" style="color:#c08080;">${g}</p></div>`).join('')+`<hr>`
+    :`<div class="focus-box"><div class="focus-title">NO GAPS LOGGED YET</div><p class="body-xs">Log sessions and your recurring gaps surface here automatically.</p></div>`;
+  const w=profile.weakness||'consistency';
+  const adv=WEAKNESS_ADVICE[w]||WEAKNESS_ADVICE.consistency;
+  document.getElementById('focus-priority').innerHTML=`<div class="sub-label" style="color:var(--blue);margin-bottom:8px;">YOUR PRIORITY FOCUS</div><div class="focus-box"><div class="focus-title">${adv.title.toUpperCase()}</div>${adv.items.map(i=>`<div class="focus-item"><span style="color:var(--blue);flex-shrink:0;">›</span><span>${i}</span></div>`).join('')}</div>`;
+  const checks=[
+    {done:sessions.length>=10,text:'10+ sessions logged — building the habit'},
+    {done:sessions.length>=1&&sessions[0].focus!=='',text:'Logging specific focuses after sessions'},
+    {done:(profile.positions||[]).length>=2,text:'Working multiple connected positions'},
+    {done:recentGaps.length>0,text:'Identifying gaps honestly in your log'},
+    {done:sessions.length>=5&&sessions.slice(0,5).every(s=>s.rating>=3),text:'Consistent quality sessions (rating 3+)'},
+    {done:false,text:'Can chain 3 moves without thinking from A-game position'},
+    {done:false,text:'Submitting opponents who are actively defending'},
+    {done:false,text:'Have a backup plan when primary game is shut down'},
+  ];
+  document.getElementById('focus-check').innerHTML=checks.map(c=>`<div class="check-list-item"><span style="font-size:13px;flex-shrink:0;margin-top:1px;">${c.done?'✅':'⬜'}</span><span class="body-sm" style="color:${c.done?'#5a9a5a':'var(--white3)'};">${c.text}</span></div>`).join('');
+}
+
+function resetProfile(){
+  if(confirm('Reset your profile?\n\nSession log will be kept. Positions and settings will reset.')){
+    profile={};obSel={};save();
+    document.getElementById('app').classList.add('hidden');
+    document.getElementById('onboard').classList.remove('hidden');
+    document.querySelectorAll('.ob-step').forEach((s,i)=>s.classList.toggle('active',i===0));
+    document.getElementById('prog').style.width='0%';
+  }
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+
+load();
+if(profile.name){ startApp(); }
+else { document.getElementById('onboard').classList.remove('hidden'); }
+</script>
+</body>
+</html>
